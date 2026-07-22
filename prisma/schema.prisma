@@ -1,0 +1,51 @@
+// This is your Prisma schema file for chaiwithmobile.ai
+// Learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client"
+  output   = "../lib/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id        String   @id // Clerk user ID
+  email     String   @unique
+  imageUrl  String?
+  firstName String?
+  lastName  String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  chats     Chat[]
+}
+
+model Chat {
+  id        String    @id @default(cuid())
+  title     String    @default("New Mobile Dev Chat")
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  modelUsed String    @default("Chai Mobile v1.5")
+  isPinned  Boolean   @default(false)
+  topic     String?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  messages  Message[]
+
+  @@index([userId])
+}
+
+model Message {
+  id        String   @id @default(cuid())
+  chatId    String
+  chat      Chat     @relation(fields: [chatId], references: [id], onDelete: Cascade)
+  role      String
+  content   String   @db.Text
+  feedback  String?  // 'like', 'dislike', or null
+  modelUsed String?
+  createdAt DateTime @default(now())
+
+  @@index([chatId])
+}
+
