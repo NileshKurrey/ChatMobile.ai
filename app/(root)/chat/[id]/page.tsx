@@ -57,6 +57,7 @@ export default function ChatDetailPage({ params }: ChatPageProps) {
     <ChatInterface
       chatId={id}
       chatTitle={chat?.title || "Mobile Dev Chat"}
+      modelUsed={chat?.modelUsed || "gemini-3.6-flash"}
       initialMessages={chat?.messages || []}
     />
   );

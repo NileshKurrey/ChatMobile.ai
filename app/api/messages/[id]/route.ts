@@ -1,6 +1,5 @@
-import { syncUser } from "@/lib/auth";
-import { prisma } from "@/lib/prisma";
 import { NextResponse } from "next/server";
+import { updateMessageFeedback } from "@/features/messages/actions/message-actions";
 
 interface RouteParams {
   params: Promise<{ id: string }>;
@@ -10,11 +9,6 @@ interface RouteParams {
 export async function PATCH(request: Request, props: RouteParams) {
   try {
     const { id } = await props.params;
-    const user = await syncUser();
-    if (!user) {
-      return NextResponse.json({ success: false, error: "Unauthorized" }, { status: 401 });
-    }
-
     const body = await request.json().catch(() => ({}));
     const { feedback } = body; // 'like', 'dislike', or null
 
@@ -25,22 +19,11 @@ export async function PATCH(request: Request, props: RouteParams) {
       );
     }
 
-    // Verify message ownership through Chat
-    const message = await prisma.message.findUnique({
-      where: { id },
-      include: {
-        chat: true,
-      },
-    });
+    const updatedMessage = await updateMessageFeedback(id, feedback);
 
-    if (!message || message.chat.userId !== user.id) {
+    if (!updatedMessage) {
       return NextResponse.json({ success: false, error: "Message not found" }, { status: 404 });
     }
-
-    const updatedMessage = await prisma.message.update({
-      where: { id },
-      data: { feedback },
-    });
 
     return NextResponse.json({ success: true, message: updatedMessage });
   } catch (error) {

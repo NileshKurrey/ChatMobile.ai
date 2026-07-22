@@ -26,10 +26,10 @@ model Chat {
   title     String    @default("New Mobile Dev Chat")
   userId    String
   user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
-  modelUsed String    @default("Chai Mobile v1.5")
+  modelUsed String    @default("gemini-3.6-flash")
   isPinned  Boolean   @default(false)
-  topic     String?
-  createdAt DateTime  @default(now())
+  topic        String?
+  createdAt    DateTime  @default(now())
   updatedAt DateTime  @updatedAt
   messages  Message[]
 
